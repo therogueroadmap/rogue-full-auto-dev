@@ -1,0 +1,53 @@
+{
+  "sprint_id": "SP-1",
+  "sprint_slug": "sp-1-payments-mvp",
+  "status": "in_review",
+  "levels": [
+    {
+      "level": 1,
+      "tickets": [
+        {
+          "key": "PROJ-10",
+          "summary": "Create payments table migration",
+          "status": "in_review",
+          "active_repos": ["backend"],
+          "pr_urls": { "backend": "https://github.com/example/backend/pull/42" }
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "tickets": [
+        {
+          "key": "PROJ-11",
+          "summary": "REST endpoint POST /payments",
+          "status": "in_review",
+          "active_repos": ["backend"],
+          "pr_urls": { "backend": "https://github.com/example/backend/pull/43" }
+        },
+        {
+          "key": "PROJ-12",
+          "summary": "Flutter payments screen",
+          "status": "in_review",
+          "active_repos": ["mobile"],
+          "pr_urls": { "mobile": "https://github.com/example/mobile/pull/18" }
+        }
+      ]
+    }
+  ],
+  "excluded": [],
+  "unmapped": [],
+  "sprint_pr_urls": {
+    "backend": "https://github.com/example/backend/pull/50",
+    "mobile": "https://github.com/example/mobile/pull/25"
+  },
+  "active_repos_per_ticket": {
+    "PROJ-10": ["backend"],
+    "PROJ-11": ["backend"],
+    "PROJ-12": ["mobile"]
+  },
+  "dependency_map": {
+    "PROJ-11": ["PROJ-10"],
+    "PROJ-12": []
+  }
+}

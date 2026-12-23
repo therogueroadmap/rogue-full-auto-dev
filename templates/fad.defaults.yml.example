@@ -1,0 +1,35 @@
+# ~/.claude/fad.defaults.yml
+#
+# Global user defaults for Full Auto Dev.
+# They apply to every FAD project; per-project overrides live in <project_root>/fad.config.yml.
+
+atlassian:
+  # Autodiscovered on the first call with getAccessibleAtlassianResources and cached here.
+  # Override with the FAD_ATLASSIAN_CLOUD_ID env var.
+  cloud_id: ""
+
+  # Transitions cached per project key (autodiscovered on the first ticket).
+  transitions:
+    # Example:
+    # PROJ:
+    #   in_progress_transition_id: "31"
+    #   in_review_transition_id: "41"
+
+stack_defaults:
+  backend:
+    framework: spring-boot
+    version: "3.3.x"
+    java: "21"
+    build_tool: maven
+  frontend:
+    framework: angular
+    angular_version: "21"
+    ui_library: angular-material
+    package_manager: npm
+    node_version: "20"
+    typescript_strict: true
+
+conventions:
+  # language: "es"   # optional; when absent, FAD uses your language
+  commit_message_format: "conventional"
+  commit_includes_jira_key: true

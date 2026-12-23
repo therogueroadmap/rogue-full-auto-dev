@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {"ticket_key": "EX-1", "wall_seconds": 500, "tokens_consumed": 8000},
+    {"ticket_key": "EX-2", "wall_seconds": 700, "tokens_consumed": 9000},
+    {"ticket_key": "EX-3", "wall_seconds": 800, "tokens_consumed": 10000}
+  ],
+  "lessons": []
+}

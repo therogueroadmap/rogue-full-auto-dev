@@ -1,0 +1,7 @@
+# Sprint context file — presence triggers per-ticket certification skip.
+# fad-next-ticket checks for this file before calling fad-certify in ticket mode.
+# When present, the sprint orchestrator certifies the whole sprint at Phase 12.
+sprint_id: "SP-2"
+sprint_slug: "sp-2-notifications"
+sprint_branch:
+  mobile: "sprint/sp-2-notifications"

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "runs": [
+    {"ticket_key": "EX-1", "wall_seconds": 500, "tokens_consumed": 8000},
+    {"ticket_key": "EX-2", "wall_seconds": 700, "tokens_consumed": 9000},
+    {"ticket_key": "EX-3", "wall_seconds": 800, "tokens_consumed": 10000},
+    {"ticket_key": "EX-4", "wall_seconds": 900, "tokens_consumed": 11000},
+    {"ticket_key": "EX-5", "wall_seconds": 1000, "tokens_consumed": 12000},
+    {"ticket_key": "EX-6", "wall_seconds": 1100, "tokens_consumed": 13000},
+    {"ticket_key": "EX-7", "wall_seconds": 1200, "tokens_consumed": 14000}
+  ],
+  "lessons": []
+}

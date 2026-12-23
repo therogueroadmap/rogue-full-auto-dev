@@ -1,0 +1,21 @@
+# Local working documents
+docs/
+
+# FAD and agent state
+.fad/
+.claude/settings.local.json
+.rogue-workflow/
+.worktrees/
+
+# Caches
+__pycache__/
+.pytest_cache/
+
+# Secrets and local environment
+*.env
+.env.local
+
+# Backups and system files
+*.bak
+.DS_Store
+Thumbs.db

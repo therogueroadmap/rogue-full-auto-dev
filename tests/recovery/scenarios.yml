@@ -1,0 +1,61 @@
+# Recovery test scenarios. Each scenario describes a setup (FAD_TEST_FAIL_AT value
+# + project fixture), and the expected post-resume state.
+#
+# Manual procedure: see run-recovery-scenarios.md in this directory.
+
+scenarios:
+  - id: R-1
+    description: Crash mid-Phase 5 multi-backend (api-a done, api-b pending)
+    setup:
+      fixture: tests/e2e/multi-backend-fixture/
+      first_run_env: { FAD_TEST_FAIL_AT: "phase-5-backend-tier:api-a" }
+    expected_before_resume:
+      current_phase: "phase-5-backend-tier"
+      tier_progress.backend.completed: ["api-a"]
+      tier_progress.backend.pending: ["api-b"]
+    second_run: { command: "/fad-next-ticket --resume" }
+    expected_after_resume:
+      current_phase: "completed"   # or completed_dry_run if dry
+      tier_progress.backend.completed: ["api-a", "api-b"]
+      tier_progress.backend.pending: []
+
+  - id: R-3
+    description: Crash mid-Phase 6 multi-frontend
+    setup:
+      fixture: tests/e2e/multi-frontend-fixture/
+      first_run_env: { FAD_TEST_FAIL_AT: "phase-6-frontend-tier:web-a" }
+    expected_before_resume:
+      tier_progress.frontend.completed: ["web-a"]
+      tier_progress.frontend.pending: ["web-b"]
+    second_run: { command: "/fad-next-ticket --resume" }
+    expected_after_resume:
+      tier_progress.frontend.completed: ["web-a", "web-b"]
+
+  - id: R-4
+    description: Crash mid-Phase 7 partial commits
+    setup:
+      fixture: tests/e2e/multi-frontend-fixture/
+      first_run_env: { FAD_TEST_FAIL_AT: "phase-7-commit:web-a" }
+    expected_before_resume:
+      commits: { web-a: "<hash>", web-b: null }
+    second_run: { command: "/fad-next-ticket --resume" }
+    expected_after_resume:
+      commits: { web-a: "<hash-same-as-before>", web-b: "<new-hash>" }
+
+  - id: R-5
+    description: Crash mid-Phase 7 partial push
+    setup:
+      fixture: tests/e2e/multi-frontend-fixture/
+      first_run_env: { FAD_TEST_FAIL_AT: "phase-7-push:web-a" }
+    expected_before_resume:
+      push_status: { web-a: "pushed", web-b: "pending" }
+    second_run: { command: "/fad-next-ticket --resume" }
+    expected_after_resume:
+      push_status: { web-a: "pushed", web-b: "pushed" }
+      jira_transitioned: true   # only AFTER all repos pushed
+
+# Notes:
+# - multi-backend-fixture/ and fullstack-fixture/ are not created in this plan —
+#   they are set up by the operator during recovery testing if needed, following
+#   the same pattern as multi-frontend-fixture/ (created by Task 30).
+# - If a fixture is absent, the corresponding scenario is marked N/A.

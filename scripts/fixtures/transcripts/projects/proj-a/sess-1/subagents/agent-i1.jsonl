@@ -1,0 +1,2 @@
+{"sessionId": "sess-1", "type": "assistant", "message": {"id": "m2", "model": "claude-opus-x", "usage": {"input_tokens": 100, "output_tokens": 100, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 1000}}}
+{"sessionId": "sess-1", "type": "assistant", "message": {"id": "m3", "model": "claude-unknown", "usage": {"input_tokens": 10, "output_tokens": 10}}}

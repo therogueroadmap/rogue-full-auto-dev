@@ -1,0 +1,3 @@
+ERROR: fad.config.yml is not valid YAML. Parse error:
+<exact parser error message from PyYAML — will be captured during Task 9 fixture verification>
+Aborting. Original file preserved.

@@ -1,0 +1,9 @@
+{
+  "ticket_key": "EXAMPLE-7",
+  "active_repos": ["api"],
+  "phase_attempts": { "spec": 0, "plan": 0 },
+  "verify_retries": { "api": 0 },
+  "pre_step_done": false,
+  "wall_seconds": 800,
+  "dry_run": false
+}

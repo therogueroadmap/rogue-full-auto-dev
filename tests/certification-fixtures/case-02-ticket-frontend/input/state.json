@@ -1,0 +1,10 @@
+{
+  "ticket_key": "PROJ-20",
+  "active_repos": ["mobile"],
+  "phase_attempts": { "spec": 0, "plan": 0 },
+  "verify_retries": { "mobile": 0 },
+  "pre_step_done": true,
+  "wall_seconds": 540,
+  "dry_run": false,
+  "pr_urls": { "mobile": "https://github.com/example/mobile/pull/30" }
+}

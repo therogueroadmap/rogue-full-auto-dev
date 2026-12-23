@@ -1,0 +1,244 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/therogueroadmap/rogue-full-auto-dev/schemas/fad.config.yml.schema.json",
+  "title": "FAD config v2",
+  "type": "object",
+  "required": ["schema_version", "project", "repos", "verify", "git", "jira", "conventions"],
+  "additionalProperties": false,
+  "$defs": {
+    "tramo_kind": {
+      "type": "object",
+      "required": ["model", "effort"],
+      "additionalProperties": false,
+      "properties": {
+        "model":  { "type": "string", "enum": ["opus", "sonnet", "haiku"] },
+        "effort": { "type": "string", "enum": ["low", "medium", "high", "xhigh", "max"] }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": 2 },
+    "project": {
+      "type": "object",
+      "required": ["name", "root"],
+      "properties": {
+        "name": { "type": "string" },
+        "root": { "type": "string" }
+      }
+    },
+    "repos": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "path", "type", "role"],
+        "properties": {
+          "id":             { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name":           { "type": "string" },
+          "path":           { "type": "string" },
+          "type":           { "type": "string", "enum": ["spring-boot", "nextjs", "react-vite-ts", "react-vite-js", "angular", "flutter", "node-express"] },
+          "role":           { "type": "string", "enum": ["backend", "frontend"] },
+          "build_tool":     { "type": "string" },
+          "package_manager":{ "type": "string" },
+          "base_branch":    { "type": "string" },
+          "build":          { "type": "object", "additionalProperties": { "type": "string" } },
+          "verify": {
+            "type": "object",
+            "required": ["include"],
+            "properties": {
+              "include": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "verify": {
+      "type": "object",
+      "properties": {
+        "exclude_in_mvp": { "type": "array", "items": { "type": "string" } },
+        "retry":          { "type": "integer", "minimum": 0 },
+        "scope":          { "type": "string", "enum": ["affected", "full"] }
+      }
+    },
+    "git": {
+      "type": "object",
+      "properties": {
+        "branch_prefix":       { "type": "string" },
+        "require_clean_tree":  { "type": "boolean" },
+        "protected_branches":  { "type": "array", "items": { "type": "string" } },
+        "ci_economy": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Reduces GitHub Actions consumption during a sprint run by consolidating the remote interaction at sprint close instead of pushing on every ticket/merge. Absent block = ENABLED (lazy default true): the optimization is on by default. The per-ticket fad-verify (build + tests + analyze + code-review) runs locally regardless, so the remote CI of intermediate sprint steps is redundant; the only CI that gates a human merge is the consolidated sprint PR. Single-ticket mode is unaffected (its single feat push + PR to base is already minimal).",
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "description": "Master switch. true (default) = apply CI economy in sprint mode. false = classic behavior (push every feat branch, create one ephemeral feat->sprint PR per ticket, push the sprint branch after every merge).",
+              "default": true
+            },
+            "skip_intermediate_pr": {
+              "type": "boolean",
+              "description": "When true (default), the orchestrator does NOT create the ephemeral per-ticket PR feat/<KEY> -> sprint/<slug> (which Phase 8 used to close seconds later). The ticket work is merged into the sprint branch locally and reviewed via the consolidated sprint PR. Eliminates N*R PR creations + N*R PR closes per sprint. Only takes effect in sprint mode and when enabled is true.",
+              "default": true
+            },
+            "defer_sprint_push": {
+              "type": "boolean",
+              "description": "When true (default), the sprint branch is created and advanced LOCALLY (no push on creation, no push after each merge); it is pushed to origin exactly ONCE per repo at sprint close, right before the consolidated sprint PR. Reduces ~2R+3NR remote operations to ~2R. Trade-off: intermediate work is not backed up on the remote until sprint close; --resume reconstructs from the local commits and sprint-state.json. Set to false to keep per-merge pushes (remote backup) while still benefiting from skip_intermediate_pr. Only takes effect in sprint mode and when enabled is true.",
+              "default": true
+            }
+          }
+        }
+      }
+    },
+    "jira": {
+      "type": "object",
+      "properties": {
+        "project_key":              { "type": "string" },
+        "cloud_id":                 { "type": ["string", "null"] },
+        "next_ticket_jql":          { "type": "string" },
+        "component_to_repo":        { "type": "object", "additionalProperties": { "type": "string" } },
+        "in_progress_transition_id":{ "type": ["string", "null"] },
+        "in_review_transition_id":  { "type": ["string", "null"] },
+        "failure_label":            { "type": "string" },
+        "extended_comments": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "sections": {
+              "type": "object",
+              "additionalProperties": { "type": "boolean" },
+              "properties": {
+                "plan_attached":          { "type": "boolean" },
+                "cross_repo_impact":      { "type": "boolean" },
+                "scope_expansion":        { "type": "boolean" },
+                "verify_retries":         { "type": "boolean" },
+                "open_questions_pending": { "type": "boolean" },
+                "lesson_surfaced":        { "type": "boolean" },
+                "performance_outlier":    { "type": "boolean" },
+                "spec_snapshot":          { "type": "boolean" },
+                "diff_summary":           { "type": "boolean" },
+                "sprint_impact":          { "type": "boolean" },
+                "sprint_progress":        { "type": "boolean" }
+              }
+            },
+            "thresholds": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "active_repos_min":                    { "type": "integer", "minimum": 1 },
+                "dependency_levels_min":               { "type": "integer", "minimum": 1 },
+                "files_changed_min":                   { "type": "integer", "minimum": 1 },
+                "verify_retries_min":                  { "type": "integer", "minimum": 1 },
+                "performance_outlier_p75_multiplier":  { "type": "number",  "minimum": 1.0 },
+                "runs_history_min_for_outlier":        { "type": "integer", "minimum": 1 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "conventions": {
+      "type": "object",
+      "properties": {
+        "commit_message_format":    { "type": "string" },
+        "commit_includes_jira_key": { "type": "boolean" },
+        "commit_scope_by_repo":     { "type": "object", "additionalProperties": { "type": "string" } },
+        "skip_pre_commit_hooks":    { "type": "boolean" },
+        "language": {
+          "type": ["string", "null"],
+          "description": "Language for everything FAD writes for people. When absent or empty, the user's language is used."
+        }
+      }
+    },
+    "certification": {
+      "type": "object",
+      "description": "Controls automatic generation of the end-to-end certification plan at development-close. Absent block = enabled (lazy default true).",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "When true (default), fad-certify runs automatically at sprint Phase 12 and at ticket closure in ticket mode. The /fad-certify command runs regardless of this flag.",
+          "default": true
+        }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "description": "Optional code-knowledge-graph integration (graphify). Absent block = DISABLED (graphify is not a universal default; only projects that have a graph opt in). Capability-detected and non-blocking: every consumer falls back to its current grep/diff method when the graph is absent or stale. One graph per repo at <repo.path>/graphify-out/graph.json.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Master switch. Absent or false = FAD ignores graphify entirely.",
+          "default": false
+        },
+        "provider": {
+          "type": "string",
+          "enum": ["graphify"],
+          "description": "Graph provider. Only graphify is supported today; explicit for future neutrality.",
+          "default": "graphify"
+        },
+        "staleness": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What to do when graph.json's built_at_commit is older than the repo HEAD.",
+          "properties": {
+            "policy": {
+              "type": "string",
+              "enum": ["warn", "update", "ignore"],
+              "description": "warn = skip graph for that query and signal a graph-staleness lesson; update = run `/graphify <repo> --update` then retry; ignore = use the stale graph anyway.",
+              "default": "warn"
+            },
+            "max_commits_behind": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "0 = any commit newer than the graph marks it stale (HEAD must equal built_at_commit to be fresh).",
+              "default": 0
+            }
+          }
+        },
+        "use_for": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Per-insertion-point opt-in. All default true when the graph block exists; set a key to false to disable the graph at that point only.",
+          "properties": {
+            "spec_context":            { "type": "boolean", "default": true },
+            "plan_dependency_verify":  { "type": "boolean", "default": true },
+            "verify_affected":         { "type": "boolean", "default": true },
+            "sprint_dep_map":          { "type": "boolean", "default": true },
+            "cross_repo_impact":       { "type": "boolean", "default": true },
+            "certify_coverage":        { "type": "boolean", "default": true }
+          }
+        }
+      }
+    },
+    "unattended": {
+      "type": "object",
+      "description": "Optional hand-off of long runs to an external driver (multisession-dev-plugin). Absent block = enabled with the defaults.",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean", "default": true, "description": "false turns the hand-off off." },
+        "level_threshold": { "type": "integer", "default": 2, "description": "A ticket is handed off with more than this number of dependency levels." },
+        "jira_mcp": { "type": "string", "default": "Atlassian", "description": "Jira MCP server enabled for the driver; it must be allowed by the unattended permission profiles." }
+      }
+    },
+    "tramos": {
+      "type": "object",
+      "description": "Optional per-tramo model/effort and retry settings for the tramo engine (fad_tramo.py). Absent section = defaults: spec {opus, medium}, plan {opus, medium}, level {sonnet, medium}, repo-review {opus, medium}, closure {sonnet, medium}, retries_no_progress 1, retries_failed 1, parent context cut at parent_context_fraction 0.75 × context window (200000 by default; declare tramos.context_window to widen it; a model id ending in [1m] resolves to 1000000 only if Claude Code records that suffix in the transcript, which is not verified); parent_context_limit, when set, is an absolute limit.",
+      "additionalProperties": false,
+      "properties": {
+        "spec":        { "$ref": "#/$defs/tramo_kind" },
+        "plan":        { "$ref": "#/$defs/tramo_kind" },
+        "level":       { "$ref": "#/$defs/tramo_kind" },
+        "repo-review": { "$ref": "#/$defs/tramo_kind" },
+        "closure":     { "$ref": "#/$defs/tramo_kind" },
+        "retries_no_progress": { "type": "integer", "minimum": 0, "default": 1 },
+        "retries_failed":      { "type": "integer", "minimum": 0, "default": 1 },
+        "parent_context_fraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 0.95, "default": 0.75, "description": "Fraction of the parent context window at which the parent session is cut." },
+        "context_window": { "type": "integer", "minimum": 20000, "description": "Real context window of the parent session's model; the way to widen the parent context cut. Without it, 200000 (1000000 only if the transcript records a model id ending in [1m], which is not verified)." },
+        "parent_context_limit": { "type": "integer", "minimum": 20000, "description": "Absolute limit; when set it overrides fraction × window." }
+      }
+    }
+  }
+}

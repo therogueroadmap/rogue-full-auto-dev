@@ -1,0 +1,13 @@
+schema_version: 1
+project:
+  name: "Synthetic Multi-Frontend Fixture"
+  root: "tests/e2e/multi-frontend-fixture/fake-project"
+repos:
+  - id: web-a
+    path: fake-project/web-a
+    type: react-vite-ts
+    role: frontend
+  - id: web-b
+    path: fake-project/web-b
+    type: angular
+    role: frontend

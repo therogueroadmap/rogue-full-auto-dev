@@ -1,0 +1,2 @@
+WARNING: Field "custom_section" in v1 was not migrated to v2 (unknown field).
+Preserved verbatim in fad.config.yml.v1.bak for reference.

@@ -1,0 +1,47 @@
+schema_version: 2
+
+project:
+  name: "Example Project"
+  root: "/path/to/project"
+
+repos:
+  - id: backend
+    name: api
+    path: api
+    type: spring-boot
+    role: backend
+    build_tool: maven
+    base_branch: develop
+    build:
+      test_cmd: "mvn -B test"
+      test_affected_cmd: "mvn -B test -Dtest='{classes}'"
+      verify_cmd: "mvn -B verify"
+      compile_cmd: "mvn -B compile"
+      up_cmd: "mvn spring-boot:run"
+    verify:
+      include: ["maven-test", "maven-verify"]
+
+verify:
+  retry: 2
+  scope: affected
+
+git:
+  branch_prefix: "fad/"
+  require_clean_tree: true
+  protected_branches: [main, develop]
+
+jira:
+  project_key: "PROJ"
+  cloud_id: null
+  next_ticket_jql: |
+    project = PROJ AND statusCategory = "To Do" ORDER BY priority DESC
+  component_to_repo: {}
+  in_progress_transition_id: null
+  in_review_transition_id: null
+
+conventions:
+  commit_message_format: "conventional"
+  commit_includes_jira_key: true
+  commit_scope_by_repo:
+    backend: "api"
+  skip_pre_commit_hooks: false

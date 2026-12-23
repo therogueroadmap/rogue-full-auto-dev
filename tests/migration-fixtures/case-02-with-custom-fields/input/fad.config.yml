@@ -1,0 +1,68 @@
+project:
+  name: "Example Project"
+  root: "/path/to/project"
+
+repos:
+  backend:
+    name: api
+    path: api
+    type: spring-boot
+    build_tool: maven
+    base_branch: develop
+  frontend:
+    name: web
+    path: web
+    type: angular
+    package_manager: npm
+    base_branch: develop
+
+build:
+  backend:
+    test_cmd: "mvn -B test"
+    test_affected_cmd: "mvn -B test -Dtest='{classes}'"
+    verify_cmd: "mvn -B verify"
+    compile_cmd: "mvn -B compile"
+  frontend:
+    install_cmd: "npm ci"
+    lint_cmd: "npm run lint"
+    format_check_cmd: "npm run format:check"
+    typecheck_cmd: "npm run typecheck"
+    test_cmd: "ng test --watch=false"
+    test_affected_cmd: "ng test --include={paths} --watch=false"
+    build_cmd: "npm run build"
+    dev_cmd: "npm start"
+
+verify:
+  include_backend: ["maven-test", "maven-verify"]
+  include_frontend: ["npm-lint", "npm-format-check", "npm-typecheck", "npm-build"]
+  exclude_in_mvp: ["npm-test"]
+  retry: 2
+  scope: affected
+
+git:
+  branch_prefix: "fad/"
+  require_clean_tree: true
+  protected_branches: [main, develop]
+
+jira:
+  project_key: "PROJ"
+  next_ticket_jql: |
+    project = PROJ
+    AND statusCategory = "To Do"
+    AND assignee = currentUser()
+    ORDER BY priority DESC, rank ASC
+  in_progress_transition_id: null
+  in_review_transition_id: null
+  comment_on_close: true
+
+conventions:
+  commit_message_format: "conventional"
+  commit_includes_jira_key: true
+  commit_scope_by_repo:
+    backend: "api"
+    frontend: "web"
+  skip_pre_commit_hooks: false
+
+custom_section:
+  some_field: "value-that-does-not-map"
+  another: 42

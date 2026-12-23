@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "runs": [],
+  "lessons": [
+    {
+      "severity": "warn",
+      "scope": "api",
+      "topic": "verify-flaky-api",
+      "evidence": "EXAMPLE-7 — observed first time",
+      "recommendation": "Investigate intermittent test failure in api repo",
+      "first_seen_run": ".fad/runs/EXAMPLE-7/",
+      "seen_count": 1
+    }
+  ]
+}

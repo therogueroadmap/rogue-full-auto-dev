@@ -1,0 +1,102 @@
+diff --git a/api/src/main/resources/db/migration/V1__create_payments_table.sql b/api/src/main/resources/db/migration/V1__create_payments_table.sql
+new file mode 100644
+index 0000000..a1b2c3d
+--- /dev/null
++++ b/api/src/main/resources/db/migration/V1__create_payments_table.sql
+@@ -0,0 +1,10 @@
++CREATE TABLE payments (
++    id         BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
++    amount     DECIMAL(15,2) NOT NULL,
++    currency   VARCHAR(3)   NOT NULL,
++    status     VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
++    created_at TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
++);
++
++CREATE INDEX idx_payments_status ON payments(status);
++CREATE INDEX idx_payments_created_at ON payments(created_at);
+diff --git a/api/src/main/java/com/example/payments/Payment.java b/api/src/main/java/com/example/payments/Payment.java
+new file mode 100644
+index 0000000..b2c3d4e
+--- /dev/null
++++ b/api/src/main/java/com/example/payments/Payment.java
+@@ -0,0 +1,20 @@
++package com.example.payments;
++
++import jakarta.persistence.*;
++import java.math.BigDecimal;
++import java.time.Instant;
++
++@Entity
++@Table(name = "payments")
++public class Payment {
++    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
++    private Long id;
++    private BigDecimal amount;
++    private String currency;
++    private String status = "PENDING";
++    private Instant createdAt = Instant.now();
++    // getters/setters omitted for brevity
++}
+diff --git a/api/src/main/java/com/example/payments/PaymentsController.java b/api/src/main/java/com/example/payments/PaymentsController.java
+new file mode 100644
+index 0000000..c3d4e5f
+--- /dev/null
++++ b/api/src/main/java/com/example/payments/PaymentsController.java
+@@ -0,0 +1,18 @@
++package com.example.payments;
++
++import org.springframework.http.ResponseEntity;
++import org.springframework.web.bind.annotation.*;
++
++@RestController
++@RequestMapping("/payments")
++public class PaymentsController {
++    private final PaymentsRepository repo;
++    public PaymentsController(PaymentsRepository repo) { this.repo = repo; }
++
++    @PostMapping
++    public ResponseEntity<Payment> create(@RequestBody @Valid PaymentRequest req) {
++        Payment p = new Payment();
++        p.setAmount(req.amount());
++        p.setCurrency(req.currency());
++        return ResponseEntity.status(201).body(repo.save(p));
++    }
++}
+diff --git a/mobile/lib/src/pages/payments_page.dart b/mobile/lib/src/pages/payments_page.dart
+new file mode 100644
+index 0000000..d4e5f6a
+--- /dev/null
++++ b/mobile/lib/src/pages/payments_page.dart
+@@ -0,0 +1,30 @@
++import 'package:flutter/material.dart';
++import '../providers/payments_provider.dart';
++
++class PaymentsPage extends StatefulWidget {
++  const PaymentsPage({super.key});
++  @override State<PaymentsPage> createState() => _PaymentsPageState();
++}
++
++class _PaymentsPageState extends State<PaymentsPage> {
++  final _amountCtrl = TextEditingController();
++  final _currencyCtrl = TextEditingController();
++
++  Future<void> _submit() async {
++    try {
++      await PaymentsProvider().createPayment(
++        amount: double.parse(_amountCtrl.text),
++        currency: _currencyCtrl.text,
++      );
++      if (mounted) Navigator.pushNamed(context, '/payment-confirmation');
++    } catch (_) {
++      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
++        const SnackBar(content: Text('Network error. Please retry.')),
++      );
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    // form UI omitted for brevity
++    return const Placeholder();
++  }
++}

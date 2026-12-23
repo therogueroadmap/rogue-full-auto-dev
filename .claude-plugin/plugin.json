@@ -1,0 +1,26 @@
+{
+  "name": "rogue-full-auto-dev",
+  "version": "0.20.0",
+  "dependencies": ["rogue-workflow@therogueroadmap", "multisession-dev-plugin@therogueroadmap"],
+  "description": "Full Auto Dev (FAD): an autonomous agent that takes Jira tickets and sprints from spec to pull request across multiple repositories, with human checkpoints or fully unattended.",
+  "author": {
+    "name": "José R. Pérez Sandó",
+    "email": "contact@therogueroadmap.com"
+  },
+  "homepage": "https://github.com/therogueroadmap/rogue-full-auto-dev",
+  "repository": "https://github.com/therogueroadmap/rogue-full-auto-dev",
+  "license": "MIT",
+  "keywords": [
+    "agent",
+    "jira",
+    "multi-repo",
+    "multi-agent",
+    "sprint",
+    "automation",
+    "loop",
+    "supervised",
+    "autopilot",
+    "pull-request",
+    "observability"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "ticket_key": "EXAMPLE-4",
+  "active_repos": ["api"],
+  "phase_attempts": { "spec": 0, "plan": 0 },
+  "verify_retries": { "api": 0 },
+  "pre_step_done": false,
+  "wall_seconds": 3600,
+  "tokens_consumed": 60000,
+  "cost_usd": null,
+  "dry_run": false
+}

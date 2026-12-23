@@ -1,0 +1,38 @@
+# <project_root>/sprint-context.yml
+#
+# Runtime hand-off file. Written by fad-sprint BEFORE invoking
+# fad-next-ticket for each ticket of the sprint, and deleted at sprint close.
+#
+# DO NOT version this file in git — it is transient. Add it to .gitignore.
+#
+# When this file is PRESENT in the project root, fad-next-ticket switches to
+# "sprint mode": it branches from base_branch (typically sprint/<slug>) instead
+# of develop, and points its individual PR to pr_target.
+#
+# When this file is ABSENT, fad-next-ticket runs in MVP single-ticket mode
+# (no behavioral change).
+
+sprint_id: "42"                    # stable Jira numeric ID — keys the local .fad/sprints/<id>/ dir
+sprint_name: "Example Project Sprint 3"    # raw Jira sprint name
+sprint_branch_slug: "example-project-sprint-3"   # kebab-case ASCII slug of sprint_name — used in branch names
+
+# Effective base branch for the current ticket. The orchestrator branches
+# from here in Phase 4 and the per-ticket PR points here.
+# Format: sprint/<sprint_branch_slug>
+base_branch: "sprint/example-project-sprint-3"
+pr_target:   "sprint/example-project-sprint-3"
+
+# Pointers consumed by sub-skills (keyed by sprint_id, not slug — stable under Jira rename):
+sprint_state_path:   ".fad/sprints/42/sprint-state.json"
+sprint_context_path: ".fad/sprints/42/sprint-context.md"
+prior_lessons_path:  ".fad/sprints/42/lessons-snapshot.md"
+
+# Optional: explicit ticket targeted by THIS invocation. Used by the sprint
+# orchestrator's resume logic and by the JSONL log entries.
+ticket_key: "PROJ-6"
+
+# Optional: signal to the child orchestrator that it is the Nth ticket in
+# the sprint (useful for cross-ticket reasoning). Sprint orchestrator
+# updates this each iteration.
+ticket_index: 3
+ticket_total: 7

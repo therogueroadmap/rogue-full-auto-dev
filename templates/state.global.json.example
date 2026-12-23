@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "project": "Example Multi-Repo Project",
+  "stack_signature": "spring-boot+react-vite-ts+angular",
+  "updated_at": "2026-05-15T10:00:00Z",
+  "runs": [
+    {
+      "ticket_key": "EXAMPLE-1",
+      "started_at": "2026-05-14T09:00:00Z",
+      "completed_at": "2026-05-14T09:42:00Z",
+      "wall_seconds": 2520,
+      "active_repos": ["api", "web-app"],
+      "verify_retries": {"api": 0, "web-app": 1},
+      "ac_review": {"verified": 5, "needs_human_review": 2},
+      "outcome": "success",
+      "branch": "feat/EXAMPLE-1",
+      "pr_url": "https://github.com/org/api/pull/123",
+      "sprint_id": null
+    },
+    {
+      "ticket_key": "EXAMPLE-2",
+      "started_at": "2026-05-15T08:00:00Z",
+      "completed_at": "2026-05-15T08:15:00Z",
+      "wall_seconds": 900,
+      "active_repos": ["admin"],
+      "verify_retries": {"admin": 0},
+      "ac_review": {"verified": 3, "needs_human_review": 0},
+      "outcome": "success",
+      "branch": "chore/EXAMPLE-2",
+      "pr_url": null,
+      "sprint_id": null
+    }
+  ],
+  "lessons": [
+    {
+      "severity": "warn",
+      "scope": "web-app",
+      "topic": "vitest config drift",
+      "evidence": "EXAMPLE-1 — npm test failed once due to outdated vite.config.ts cache",
+      "recommendation": "Pre-warm Vite cache before verify on this repo",
+      "first_seen_run": ".fad/runs/EXAMPLE-1/",
+      "seen_count": 1
+    },
+    {
+      "severity": "info",
+      "scope": "all",
+      "topic": "branch base sync",
+      "evidence": "multiple runs — develop drifted while ticket was in flight",
+      "recommendation": "Re-pull base_branch before Phase 4 if more than 24h elapsed since pull",
+      "first_seen_run": ".fad/runs/EXAMPLE-2/",
+      "seen_count": 4
+    }
+  ]
+}

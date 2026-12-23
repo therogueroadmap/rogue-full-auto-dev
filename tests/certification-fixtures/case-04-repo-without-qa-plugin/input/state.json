@@ -1,0 +1,10 @@
+{
+  "ticket_key": "PROJ-40",
+  "active_repos": ["backend"],
+  "phase_attempts": { "spec": 0, "plan": 0 },
+  "verify_retries": { "backend": 0 },
+  "pre_step_done": true,
+  "wall_seconds": 390,
+  "dry_run": false,
+  "pr_urls": { "backend": "https://github.com/example/backend/pull/70" }
+}

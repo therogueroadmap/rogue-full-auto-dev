@@ -1,0 +1,4 @@
+jira:
+  extended_comments:
+    sections:
+      diff_summary: false

@@ -1,0 +1,67 @@
+diff --git a/mobile/lib/src/pages/profile_page.dart b/mobile/lib/src/pages/profile_page.dart
+index 1a2b3c4..5d6e7f8 100644
+--- a/mobile/lib/src/pages/profile_page.dart
++++ b/mobile/lib/src/pages/profile_page.dart
+@@ -10,6 +10,7 @@ class ProfilePage extends StatelessWidget {
+   Widget build(BuildContext context) {
+     final user = context.watch<UserProvider>().user;
+     return Scaffold(
++      // avatar section added below
+       body: Column(
+         children: [
+           _AvatarSection(user: user),
+@@ -20,0 +21,35 @@
++class _AvatarSection extends StatelessWidget {
++  final User user;
++  const _AvatarSection({required this.user});
++
++  Future<void> _pickAndUpload(BuildContext ctx) async {
++    final prov = ctx.read<UserProvider>();
++    final prev = user.avatarUrl;
++    final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
++    if (picked == null) return;
++    prov.setAvatarOptimistic(picked.path);
++    try {
++      final url = await prov.uploadAvatar(picked);
++      await prov.patchProfile(avatarUrl: url);
++    } catch (_) {
++      prov.setAvatarOptimistic(prev);
++      ScaffoldMessenger.of(ctx).showSnackBar(
++        const SnackBar(content: Text('Upload failed. Please retry.')),
++      );
++    }
++  }
++
++  @override
++  Widget build(BuildContext context) {
++    return GestureDetector(
++      onTap: () => _pickAndUpload(context),
++      child: Stack(
++        children: [
++          CircleAvatar(radius: 48, backgroundImage: NetworkImage(user.avatarUrl ?? '')),
++          const Positioned(bottom: 0, right: 0, child: Icon(Icons.camera_alt, size: 20)),
++        ],
++      ),
++    );
++  }
++}
+diff --git a/mobile/lib/src/providers/user_provider.dart b/mobile/lib/src/providers/user_provider.dart
+index 2b3c4d5..6e7f8a9 100644
+--- a/mobile/lib/src/providers/user_provider.dart
++++ b/mobile/lib/src/providers/user_provider.dart
+@@ -15,0 +16,12 @@
++  void setAvatarOptimistic(String? path) {
++    _user = _user?.copyWith(avatarUrl: path);
++    notifyListeners();
++  }
++
++  Future<String> uploadAvatar(XFile file) async {
++    // calls POST /uploads, returns CDN URL
++    return _api.uploadFile(file);
++  }
++
++  Future<void> patchProfile({String? avatarUrl}) async {
++    final updated = await _api.patch('/profiles/${_user!.id}', {'avatarUrl': avatarUrl});
++    _user = User.fromJson(updated);
++    notifyListeners();
++  }

@@ -1,0 +1,31 @@
+diff --git a/api/src/main/resources/db/migration/V2__add_refund_reason_to_payments.sql b/api/src/main/resources/db/migration/V2__add_refund_reason_to_payments.sql
+new file mode 100644
+index 0000000..b1c2d3e
+--- /dev/null
++++ b/api/src/main/resources/db/migration/V2__add_refund_reason_to_payments.sql
+@@ -0,0 +1,3 @@
++-- PROJ-30: add nullable refund_reason column; existing rows default to NULL
++ALTER TABLE payments
++    ADD COLUMN refund_reason VARCHAR(255) NULL;
+diff --git a/api/src/main/java/com/example/payments/Payment.java b/api/src/main/java/com/example/payments/Payment.java
+index a1b2c3d..c2d3e4f 100644
+--- a/api/src/main/java/com/example/payments/Payment.java
++++ b/api/src/main/java/com/example/payments/Payment.java
+@@ -14,0 +15,3 @@
++    @Column(nullable = true)
++    private String refundReason;
++
+diff --git a/api/src/main/java/com/example/payments/PaymentsController.java b/api/src/main/java/com/example/payments/PaymentsController.java
+index c3d4e5f..d4e5f6a 100644
+--- a/api/src/main/java/com/example/payments/PaymentsController.java
++++ b/api/src/main/java/com/example/payments/PaymentsController.java
+@@ -18,0 +19,10 @@
++    @PatchMapping("/{id}/refund")
++    public ResponseEntity<Payment> refund(
++            @PathVariable Long id,
++            @RequestBody RefundRequest req) {
++        Payment p = repo.findById(id).orElseThrow();
++        p.setStatus("REFUNDED");
++        p.setRefundReason(req.reason());
++        return ResponseEntity.ok(repo.save(p));
++    }

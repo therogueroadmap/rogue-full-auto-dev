@@ -1,0 +1,30 @@
+diff --git a/api/src/main/java/com/example/payments/PaymentsController.java b/api/src/main/java/com/example/payments/PaymentsController.java
+index d4e5f6a..e5f6a7b 100644
+--- a/api/src/main/java/com/example/payments/PaymentsController.java
++++ b/api/src/main/java/com/example/payments/PaymentsController.java
+@@ -1,5 +1,7 @@
+ package com.example.payments;
+
++import org.springframework.data.domain.*;
+ import org.springframework.http.ResponseEntity;
+ import org.springframework.web.bind.annotation.*;
+
+@@ -10,0 +13,12 @@
++    @GetMapping
++    public ResponseEntity<Page<Payment>> list(
++            @RequestParam(defaultValue = "0") int page,
++            @RequestParam(defaultValue = "20") int size) {
++        int clampedSize = Math.min(size, 100);
++        Pageable pageable = PageRequest.of(page, clampedSize, Sort.by("createdAt").descending());
++        return ResponseEntity.ok(repo.findAll(pageable));
++    }
+diff --git a/api/src/main/java/com/example/payments/PaymentsRepository.java b/api/src/main/java/com/example/payments/PaymentsRepository.java
+index f6a7b8c..g7b8c9d 100644
+--- a/api/src/main/java/com/example/payments/PaymentsRepository.java
++++ b/api/src/main/java/com/example/payments/PaymentsRepository.java
+@@ -3,3 +3,4 @@
+ import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.repository.PagingAndSortingRepository;
+
+-public interface PaymentsRepository extends JpaRepository<Payment, Long> {}
++public interface PaymentsRepository extends JpaRepository<Payment, Long>, PagingAndSortingRepository<Payment, Long> {}

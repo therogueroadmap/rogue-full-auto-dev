@@ -1,0 +1,38 @@
+# <project_root>/fad-repos.yml
+#
+# Declarative manifest of the repos in this FAD project. User-authored.
+# Consumed by /fad-onboard to emit fad.config.yml v2 (it only suggests a CLAUDE.md
+# template for repos without one; it creates none).
+#
+# Validation rules:
+# - id: required, unique within file, kebab-case (^[a-z][a-z0-9-]*$).
+# - path: absolute or relative to project.root. Must exist and contain .git/.
+# - type: optional. If omitted, /fad-onboard autodetects.
+#   Supported: spring-boot, nextjs, react-vite-ts, react-vite-js, angular, flutter, node-express.
+# - role: required. Enum: backend | frontend.
+# - base_branch: optional, default develop (or main if develop absent).
+
+schema_version: 1
+
+project:
+  name: "Example Multi-Repo Project"
+  root: "D:\\path\\to\\your\\project"
+
+repos:
+  - id: api
+    path: "D:\\path\\to\\your\\project\\backend-service"
+    type: spring-boot          # optional
+    role: backend
+    base_branch: develop
+
+  - id: web-app
+    path: "D:\\path\\to\\your\\project\\frontend-web"
+    type: react-vite-ts
+    role: frontend
+    base_branch: develop
+
+  - id: admin
+    path: "D:\\path\\to\\your\\project\\admin-console"
+    type: angular
+    role: frontend
+    base_branch: develop
